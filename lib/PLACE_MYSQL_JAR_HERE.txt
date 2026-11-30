@@ -1,0 +1,7 @@
+Place your MySQL JDBC driver JAR file in this folder.
+
+Download from: https://dev.mysql.com/downloads/connector/j/
+
+Example filename: mysql-connector-j-8.0.33.jar
+
+After placing the JAR here, update compile_and_run.bat with the exact filename.

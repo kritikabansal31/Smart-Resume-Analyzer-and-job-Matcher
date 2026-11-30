@@ -1,0 +1,26 @@
+Name: Samantha Reed
+Email: samantha.reed@example.com
+Phone: +1-555-0198
+Location: Austin, TX
+
+Objective:
+Energetic full-stack developer passionate about building interactive, user-centric web applications and responsive interfaces.
+
+Education:
+B.Tech in Information Technology, 2020 - 2024
+
+Skills:
+Java, JavaScript, React, HTML, CSS, SQL, Node.js, Git, MySQL
+
+Experience:
+Full Stack Intern at DevCraft Studio (June 2023 - November 2023)
+- Built interactive single-page dashboards using React and CSS.
+- Implemented backend routing and data persistence with Java and SQL.
+
+Projects:
+1. Collaborative Code Editor (React, WebSocket, Java)
+2. Interactive Fitness Tracker (HTML, CSS, JavaScript, MySQL)
+
+Certifications:
+Certified Web Application Developer
+SQL Advanced Database Design

@@ -1,0 +1,26 @@
+Name: Alex Rivera
+Email: alex.rivera@example.com
+Phone: +1-555-0143
+Location: Seattle, WA
+
+Objective:
+Results-driven software engineer seeking a backend engineering role to build scalable APIs and distributed microservices.
+
+Education:
+B.S. in Computer Science, State University, 2020 - 2024
+
+Skills:
+Java, Spring Boot, MySQL, SQL, REST API, Git, Docker, Hibernate
+
+Experience:
+Software Engineering Intern at CloudScale Labs (May 2023 - August 2023)
+- Developed scalable REST APIs using Java and Spring Boot.
+- Designed relational database schemas in MySQL.
+
+Projects:
+1. Microservices E-Commerce Portal (Java, Spring Boot, PostgreSQL)
+2. Task Analytics Engine (Java, Docker, MySQL)
+
+Certifications:
+Oracle Certified Associate Java Programmer
+AWS Certified Cloud Practitioner

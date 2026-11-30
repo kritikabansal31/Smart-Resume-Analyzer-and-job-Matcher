@@ -1,0 +1,27 @@
+Name: John Doe
+Email: johndoe@example.com
+Phone: +1-555-0182
+Location: San Francisco, CA
+
+Objective:
+Aspiring software developer with a strong foundation in Java, databases, and modern web application development.
+
+Education:
+Bachelor of Science in Computer Science, 2020 - 2024
+
+Skills:
+Java, Python, MySQL, HTML, CSS, JavaScript, Git, Spring Boot, REST API
+
+Experience:
+Software Intern at ABC Technologies (June 2023 - August 2023)
+- Worked on backend Java service development
+- Wrote REST APIs using Spring Boot
+- Used MySQL for database query optimization
+
+Projects:
+1. Online Library Management System (Java, MySQL)
+2. Student Portal Website (HTML, CSS, JavaScript)
+
+Certifications:
+Java Professional Certification
+Cloud Fundamentals
