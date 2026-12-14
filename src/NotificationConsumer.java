@@ -1,6 +1,3 @@
-/**
- * Consumer thread responsible for listening and processing alerts from the shared buffer.
- */
 public class NotificationConsumer implements Runnable {
 
     private final NotificationBuffer buffer;

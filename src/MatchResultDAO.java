@@ -4,10 +4,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-/**
- * Data Access Object for candidate-job matching metrics.
- * Persists match score percentages and skill gap breakdowns.
- */
 public class MatchResultDAO {
 
     public boolean saveMatchResult(MatchResult result) {

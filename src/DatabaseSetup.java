@@ -2,11 +2,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/**
- * Initializes database schemas and verifies connectivity.
- * Creates necessary relational tables with IF NOT EXISTS to ensure
- * reliable initialization across environments.
- */
 public class DatabaseSetup {
 
     public static void createTables() {
@@ -21,7 +16,6 @@ public class DatabaseSetup {
         }
 
         try (Statement stmt = conn.createStatement()) {
-            // 1. Users table (authentication)
             stmt.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS users (" +
                 "  user_id INT AUTO_INCREMENT PRIMARY KEY," +
@@ -32,13 +26,11 @@ public class DatabaseSetup {
                 ")"
             );
 
-            // Insert default administrator if not present
             stmt.executeUpdate(
                 "INSERT IGNORE INTO users (user_id, username, password, email, role) " +
                 "VALUES (1, 'admin', 'admin123', 'admin@example.com', 'admin')"
             );
 
-            // 2. Candidates table (profile)
             stmt.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS candidates (" +
                 "  candidate_id INT AUTO_INCREMENT PRIMARY KEY," +
@@ -53,7 +45,6 @@ public class DatabaseSetup {
                 ")"
             );
 
-            // 3. Jobs table
             stmt.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS jobs (" +
                 "  job_id INT AUTO_INCREMENT PRIMARY KEY," +
@@ -69,7 +60,6 @@ public class DatabaseSetup {
                 ")"
             );
 
-            // 4. Resumes table
             stmt.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS resumes (" +
                 "  resume_id INT AUTO_INCREMENT PRIMARY KEY," +
@@ -82,7 +72,6 @@ public class DatabaseSetup {
                 ")"
             );
 
-            // 5. Match results table
             stmt.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS match_results (" +
                 "  match_id INT AUTO_INCREMENT PRIMARY KEY," +

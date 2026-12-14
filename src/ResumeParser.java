@@ -7,11 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Parses plain-text resume documents and extracts candidate details:
- * personal information, career objective, education, skills, experience,
- * projects, and certifications.
- */
 public class ResumeParser {
 
     private static final List<String> SECTION_HEADINGS = Arrays.asList(
@@ -75,7 +70,6 @@ public class ResumeParser {
             boolean matchesHeader = headers.stream().anyMatch(h -> lower.startsWith(h) || lower.equals(h));
             if (matchesHeader) {
                 inside = true;
-                // If there's content on the same line after colon, capture it
                 int colon = trimmed.indexOf(":");
                 if (colon >= 0 && colon < trimmed.length() - 1) {
                     String rest = trimmed.substring(colon + 1).trim();
@@ -100,7 +94,6 @@ public class ResumeParser {
         String name = extractSingleLine(text, "name:");
         if (!name.isEmpty()) return name;
 
-        // Fallback: Check first non-empty line
         for (String line : text.split("\\r?\\n")) {
             String trimmed = line.trim();
             if (!trimmed.isEmpty() && !isKnownHeading(trimmed) && !trimmed.contains("@")) {

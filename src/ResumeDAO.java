@@ -3,10 +3,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * Data Access Object (DAO) for persisting and retrieving candidate resumes.
- * Uses PreparedStatement to prevent SQL injection.
- */
 public class ResumeDAO {
 
     public boolean saveResume(Resume resume) {
@@ -73,7 +69,6 @@ public class ResumeDAO {
                     resume.setCandidateId(rs.getInt("candidate_id"));
                     resume.setFileName(rs.getString("file_name"));
                     resume.setFilePath(rs.getString("file_path"));
-
                     parseContent(resume, rs.getString("content"));
                     return resume;
                 }

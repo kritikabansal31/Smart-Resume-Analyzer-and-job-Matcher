@@ -1,6 +1,5 @@
 import java.util.List;
 
-// Generic class demonstrating Java Generics with Bounded Type Parameters (<T extends Printable>)
 public class GenericPrinter<T extends Printable> {
 
     public void print(T item) {

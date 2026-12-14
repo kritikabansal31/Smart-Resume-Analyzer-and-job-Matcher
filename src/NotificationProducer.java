@@ -1,6 +1,3 @@
-/**
- * Producer thread responsible for posting notification alerts into the shared buffer.
- */
 public class NotificationProducer implements Runnable {
 
     private final NotificationBuffer buffer;

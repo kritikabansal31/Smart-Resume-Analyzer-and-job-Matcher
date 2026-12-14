@@ -4,10 +4,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-/**
- * Data Access Object for Job vacancies.
- * Handles persistence, queries, and unpacking of job criteria.
- */
 public class JobDAO {
 
     public boolean addJob(Job job) {
@@ -20,8 +16,7 @@ public class JobDAO {
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, job.getJobTitle());
             stmt.setString(2, packedDescription);
-            stmt.setInt(3, 1); // Default creator/admin id
-
+            stmt.setInt(3, 1);
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("Error saving job profile: " + e.getMessage());

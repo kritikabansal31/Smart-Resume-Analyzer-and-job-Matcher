@@ -5,19 +5,29 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 
-/**
- * Data Access Object for Candidate entities.
- * Manages dual-table persistence across 'users' (authentication)
- * and 'candidates' (profile details) within a transactional context.
- */
 public class CandidateDAO {
+
+    public boolean isEmailRegistered(String email) {
+        Connection conn = DatabaseConnection.getConnection();
+        if (conn == null) return false;
+
+        String sql = "SELECT user_id FROM users WHERE email = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.err.println("Email check error: " + e.getMessage());
+        }
+        return false;
+    }
 
     public boolean registerCandidate(Candidate candidate) {
         Connection conn = DatabaseConnection.getConnection();
         if (conn == null) return false;
 
         try {
-            // Check for existing email
             String checkSql = "SELECT user_id FROM users WHERE email = ?";
             try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
                 checkStmt.setString(1, candidate.getEmail());
@@ -31,7 +41,6 @@ public class CandidateDAO {
 
             conn.setAutoCommit(false);
 
-            // Step 1: Insert into users table
             int newUserId = 0;
             String userSql = "INSERT INTO users (username, password, email, role) VALUES (?, ?, ?, 'candidate')";
             try (PreparedStatement userStmt = conn.prepareStatement(userSql, Statement.RETURN_GENERATED_KEYS)) {
@@ -53,7 +62,6 @@ public class CandidateDAO {
                 return false;
             }
 
-            // Step 2: Insert into candidates table
             String candidateSql = "INSERT INTO candidates (user_id, full_name) VALUES (?, ?)";
             try (PreparedStatement candidateStmt = conn.prepareStatement(candidateSql, Statement.RETURN_GENERATED_KEYS)) {
                 candidateStmt.setInt(1, newUserId);

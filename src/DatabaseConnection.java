@@ -6,13 +6,11 @@ public class DatabaseConnection {
 
     private static final String URL = "jdbc:mysql://localhost:3306/resume_analyzer?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
     private static final String USERNAME = "root";
-    private static final String PASSWORD = "root"; // Update this with your local MySQL password
+    private static final String PASSWORD = "deepanshi624";
 
     private static Connection connection = null;
 
-    private DatabaseConnection() {
-        // Private constructor to prevent instantiation
-    }
+    private DatabaseConnection() {}
 
     public static Connection getConnection() {
         try {

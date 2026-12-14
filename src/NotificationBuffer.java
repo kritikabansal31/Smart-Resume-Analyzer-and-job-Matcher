@@ -1,8 +1,3 @@
-/**
- * Thread-safe bounded buffer for asynchronous notification dispatch.
- * Implements the classic Producer-Consumer pattern using intrinsic locks,
- * wait(), and notifyAll().
- */
 public class NotificationBuffer {
 
     private String message;
@@ -12,7 +7,6 @@ public class NotificationBuffer {
         while (hasMessage) {
             wait();
         }
-
         this.message = msg;
         this.hasMessage = true;
         System.out.println("[Notification Service] Event queued: " + msg);
@@ -23,7 +17,6 @@ public class NotificationBuffer {
         while (!hasMessage) {
             wait();
         }
-
         String readMessage = this.message;
         this.hasMessage = false;
         notifyAll();

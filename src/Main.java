@@ -1,26 +1,21 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/**
- * Main application entry point for the Smart Resume Analyzer.
- * Manages user session state, terminal navigation menus, and command routing.
- */
 public class Main {
 
     private static final Scanner scanner = new Scanner(System.in);
 
-    // Data Access Objects
     private static final CandidateDAO candidateDAO = new CandidateDAO();
     private static final ResumeDAO resumeDAO = new ResumeDAO();
     private static final JobDAO jobDAO = new JobDAO();
     private static final MatchResultDAO matchResultDAO = new MatchResultDAO();
+    
+    private static final NotificationLog notificationLog = new NotificationLog();
 
-    // Generic Printers (Generics & Polymorphism via Printable interface)
     private static final GenericPrinter<Candidate> candidatePrinter = new GenericPrinter<>();
     private static final GenericPrinter<Job> jobPrinter = new GenericPrinter<>();
     private static final GenericPrinter<MatchResult> resultPrinter = new GenericPrinter<>();
 
-    // Active session candidate
     private static Candidate loggedInCandidate = null;
 
     public static void main(String[] args) {
@@ -28,14 +23,13 @@ public class Main {
         System.out.println("   SMART RESUME ANALYZER / JOB MATCHER  ");
         System.out.println("=========================================");
 
-        // Initialize and verify database tables
         DatabaseSetup.createTables();
         System.out.println();
 
         boolean running = true;
         while (running) {
             showMenu();
-            int choice = getIntInput("Select an option (1-13): ");
+            int choice = getIntInput("Select an option (1-11): ");
 
             switch (choice) {
                 case 1:  registerCandidate();   break;
@@ -45,17 +39,15 @@ public class Main {
                 case 5:  addJobRequirements();  break;
                 case 6:  matchResumeWithJob();  break;
                 case 7:  viewMatchingResults(); break;
-                case 8:  rankCandidates();      break;
-                case 9:  viewMissingSkills();   break;
-                case 10: viewAllCandidates();   break;
-                case 11: logout();              break;
-                case 12: runThreadDemo();       break;
-                case 13:
+                case 8:  logout();              break;
+                case 9:  rankCandidates();      break;
+                case 10: runThreadDemo();       break;
+               case 11:
                     running = false;
                     System.out.println("Exiting Smart Resume Analyzer. Have a great day!");
-                    break;
+                     break;
                 default:
-                    System.out.println("Invalid selection. Please choose a valid option between 1 and 13.");
+                    System.out.println("Invalid selection. Please choose a valid option between 1 and 11.");
             }
             System.out.println();
         }
@@ -83,63 +75,138 @@ public class Main {
         System.out.println("  5.  Post Job Requirements");
         System.out.println("  6.  Match Resume Against Job Opening");
         System.out.println("  7.  View Candidate Matching History");
-        System.out.println("  8.  Rank Applicants by Job Compatibility");
-        System.out.println("  9.  Analyze Missing Skill Gaps");
-        System.out.println(" 10.  List All Registered Candidates");
-        System.out.println(" 11.  Logout Current Session");
-        System.out.println(" 12.  Execute Multithreading Notification Demo");
-        System.out.println(" 13.  Exit Application");
+        System.out.println("  8.  Logout Current Session");
+        System.out.println("  9.  Rank Applicants by Job Compatibility");
+        System.out.println(" 10.  Notification Manager");
+        System.out.println(" 11.  Exit Application");
         System.out.println("========================================");
     }
 
     private static void registerCandidate() {
         System.out.println("\n--- Candidate Registration ---");
 
-        System.out.print("Full Name : ");
-        String name = scanner.nextLine().trim();
-
-        System.out.print("Email     : ");
-        String email = scanner.nextLine().trim();
-
-        System.out.print("Password  : ");
-        String password = scanner.nextLine().trim();
-
-        if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
-            System.out.println("Validation Error: All registration fields are required.");
-            return;
+        String name = "";
+        while (true) {
+            System.out.print("Full Name : ");
+            name = scanner.nextLine().trim();
+            if (!name.isEmpty()) {
+                break;
+            }
+            System.out.println("Validation Error: Full name cannot be empty. Please enter your name.");
         }
 
-        if (!email.contains("@") || !email.contains(".")) {
-            System.out.println("Validation Error: Please provide a valid email address.");
-            return;
+        System.out.println("\nEmail Format:");
+        System.out.println("  - Example: name123@gmail.com");
+        System.out.println("  - Email must contain @");
+        System.out.println("  - Email must contain a valid domain and extension.");
+        String email = "";
+        while (true) {
+            System.out.print("Email     : ");
+            email = scanner.nextLine().trim();
+            if (email.isEmpty()) {
+                System.out.println("Validation Error: Email cannot be empty. Please enter your email.");
+                continue;
+            }
+            if (!email.contains("@") || !email.contains(".")) {
+                System.out.println("Validation Error: Invalid email format. Please enter a valid email address.");
+                continue;
+            }
+            if (candidateDAO.isEmailRegistered(email)) {
+                System.out.println("Validation Error: This email is already registered. Please use a different email.");
+                continue;
+            }
+            break;
+        }
+
+        System.out.println("\nPassword Requirements:");
+        System.out.println("  - Minimum 5 characters.");
+        System.out.println("  - At least 1 uppercase letter (A-Z).");
+        System.out.println("  - At least 1 number (0-9).");
+        System.out.println("  - At least 1 special character (@, #, $, !).");
+        String password = "";
+        while (true) {
+            System.out.print("Password  : ");
+            password = scanner.nextLine().trim();
+            if (password.isEmpty()) {
+                System.out.println("Validation Error: Password cannot be empty. Please enter a password.");
+                continue;
+            }
+            if (password.length() < 5) {
+                System.out.println("Validation Error: Password must be at least 5 characters long.");
+                continue;
+            }
+            if (!password.chars().anyMatch(Character::isUpperCase)) {
+                System.out.println("Validation Error: Password must contain at least 1 uppercase letter.");
+                continue;
+            }
+            if (!password.chars().anyMatch(Character::isDigit)) {
+                System.out.println("Validation Error: Password must contain at least 1 number.");
+                continue;
+            }
+            if (!password.chars().anyMatch(c -> !Character.isLetterOrDigit(c))) {
+                System.out.println("Validation Error: Password must contain at least 1 special character.");
+                continue;
+            }
+            break;
         }
 
         Candidate candidate = new Candidate(name, email, password);
         boolean success = candidateDAO.registerCandidate(candidate);
 
         if (success) {
-            System.out.println("Registration completed successfully! You may now log in.");
+            System.out.println("Registration completed successfully! Welcome, " + name + ". You may now log in.");
         } else {
-            System.out.println("Registration failed. Please try again with different credentials.");
+            System.out.println("Registration failed. Please try again.");
         }
     }
 
     private static void loginCandidate() {
         System.out.println("\n--- Candidate Login ---");
 
-        System.out.print("Email    : ");
-        String email = scanner.nextLine().trim();
+        String email = "";
+        while (true) {
+            System.out.print("Email    : ");
+            email = scanner.nextLine().trim();
+            if (email.isEmpty()) {
+                System.out.println("Validation Error: Email cannot be empty. Please enter your email.");
+                continue;
+            }
+            if (!email.contains("@") || !email.contains(".")) {
+                System.out.println("Invalid email format. Please enter a valid email address.");
+                continue;
+            }
+            if (!candidateDAO.isEmailRegistered(email)) {
+                System.out.println("No account found for this email.");
+                System.out.println("Please register yourself first.");
+                System.out.println("\n  1. Register New Account");
+                System.out.println("  2. Try Another Email");
+                System.out.println("  3. Back to Main Menu");
+                int subChoice = getIntInput("Select an option (1-3): ");
+                if (subChoice == 1) {
+                    registerCandidate();
+                    return;
+                } else if (subChoice == 3) {
+                    return;
+                }
+                continue;
+            }
+            break;
+        }
 
-        System.out.print("Password : ");
-        String password = scanner.nextLine().trim();
+        while (true) {
+            System.out.print("Password : ");
+            String password = scanner.nextLine().trim();
 
-        Candidate candidate = candidateDAO.loginCandidate(email, password);
+            Candidate candidate = candidateDAO.loginCandidate(email, password);
 
-        if (candidate != null) {
-            loggedInCandidate = candidate;
-            System.out.println("Authentication successful. Welcome, " + candidate.getName() + "!");
-        } else {
-            System.out.println("Authentication failed. Invalid email or password.");
+            if (candidate != null) {
+                loggedInCandidate = candidate;
+                System.out.println("Authentication successful. Welcome, " + candidate.getName() + "!");
+                return;
+            }
+
+            System.out.println("Authentication failed. Invalid password.");
+            System.out.println("Please enter the correct password.");
         }
     }
 
@@ -257,7 +324,7 @@ public class Main {
     private static void matchResumeWithJob() {
         if (!isLoggedIn()) return;
 
-        System.out.println("\n--- Candidate-Job Matching ---");
+        System.out.println("\n--- Match Resume Against Job Opening ---");
         ArrayList<Job> jobList = jobDAO.getAllJobs();
 
         if (jobList.isEmpty()) {
@@ -265,13 +332,16 @@ public class Main {
             return;
         }
 
-        displayJobs(jobList);
+        System.out.println("\nAvailable Jobs:");
+        for (Job job : jobList) {
+            System.out.println("  [" + job.getId() + "] " + job.getJobTitle());
+        }
 
-        int jobId = getIntInput("\nEnter target Job ID to evaluate: ");
+        int jobId = getIntInput("\nEnter Job ID to match with: ");
         Job selectedJob = jobDAO.getJobById(jobId);
 
         if (selectedJob == null) {
-            System.out.println("Target job not found for ID: " + jobId);
+            System.out.println("Job ID not found. Please enter a valid Job ID from the list.");
             return;
         }
 
@@ -289,23 +359,50 @@ public class Main {
             selectedJob.getRequiredSkills()
         );
 
-        System.out.println("\n=== Evaluation Results ===");
-        System.out.println("Evaluated Role   : " + selectedJob.getJobTitle());
-        System.out.println("Candidate Skills : " + resume.getSkills());
-        System.out.println("Job Requirements : " + selectedJob.getRequiredSkills());
-        result.printDetails();
+        String matchedSkills = deriveMatchedSkills(resume.getSkills(), selectedJob.getRequiredSkills());
+        String missingSkills = (result.getMissingSkills() != null && !result.getMissingSkills().isEmpty())
+                               ? result.getMissingSkills() : "None";
+
+        System.out.println("\n--- Match Result ---");
+        System.out.println("Job Title        : " + selectedJob.getJobTitle());
+        System.out.println("Your Skills      : " + resume.getSkills());
+        System.out.println("Required Skills  : " + selectedJob.getRequiredSkills());
+        System.out.printf( "Match Percentage : %.0f%%\n", result.getMatchPercentage());
+        System.out.println("Missing Skills   : " + missingSkills);
 
         matchResultDAO.saveMatchResult(result);
-        System.out.println("Evaluation record stored in database.");
+        System.out.println("\nResult Saved.");
 
-        sendNotification(String.format("Compatibility score of %.2f%% logged for %s",
-                result.getMatchPercentage(), selectedJob.getJobTitle()));
+        sendNotification(String.format("Match completed: %.0f%% for %s by %s",
+                result.getMatchPercentage(), selectedJob.getJobTitle(), loggedInCandidate.getName()));
+
+        ArrayList<MatchResult> allResults = matchResultDAO.getResultsByJob(selectedJob.getId());
+        if (!allResults.isEmpty()) {
+            System.out.println("\n--- Rankings for: " + selectedJob.getJobTitle() + " ---");
+            int rank = 1;
+            for (MatchResult r : allResults) {
+                Candidate c = candidateDAO.getCandidateById(r.getCandidateId());
+                String candidateName = (c != null) ? c.getName() : "Candidate #" + r.getCandidateId();
+
+                Resume cResume = resumeDAO.getResumeByCandidateId(r.getCandidateId());
+                String cResumeSkills = (cResume != null && cResume.getSkills() != null) ? cResume.getSkills() : "";
+                String cMatched = deriveMatchedSkills(cResumeSkills, selectedJob.getRequiredSkills());
+                String cMissing = (r.getMissingSkills() != null && !r.getMissingSkills().isEmpty())
+                                  ? r.getMissingSkills() : "None";
+
+                System.out.println("\nRank #" + rank++ + ":");
+                System.out.println("Candidate Name : " + candidateName);
+                System.out.printf( "Match          : %.0f%%\n", r.getMatchPercentage());
+                System.out.println("Matched Skills : " + (cMatched.isEmpty() ? "None" : cMatched));
+                System.out.println("Missing Skills : " + cMissing);
+            }
+        }
     }
 
     private static void viewMatchingResults() {
         if (!isLoggedIn()) return;
 
-        System.out.println("\n--- Candidate Match History ---");
+        System.out.println("\n--- Candidate Matching History ---");
         ArrayList<MatchResult> results = matchResultDAO.getResultsByCandidate(loggedInCandidate.getId());
 
         if (results.isEmpty()) {
@@ -313,87 +410,93 @@ public class Main {
             return;
         }
 
+        Resume resume = resumeDAO.getResumeByCandidateId(loggedInCandidate.getId());
+        String resumeSkills = (resume != null && resume.getSkills() != null) ? resume.getSkills() : "";
+
         for (MatchResult result : results) {
             Job job = jobDAO.getJobById(result.getJobId());
-            String title = (job != null) ? job.getJobTitle() : "General Opening";
-            System.out.println("Role: " + title);
-            result.printDetails();
-            System.out.println("----------------------------------------");
-        }
+            String jobTitle       = (job != null) ? job.getJobTitle()       : "General Opening";
+            String requiredSkills = (job != null) ? job.getRequiredSkills() : "";
 
-        // Analytical Stream demonstration
-        JobMatcher matcher = new JobMatcher();
-        matcher.demonstrateStreamOperations(results);
-    }
+            String matchedSkills = deriveMatchedSkills(resumeSkills, requiredSkills);
+            String missingSkills = (result.getMissingSkills() != null && !result.getMissingSkills().isEmpty())
+                                   ? result.getMissingSkills() : "None";
 
-    private static void rankCandidates() {
-        System.out.println("\n--- Applicant Ranking by Job ---");
-        ArrayList<Job> jobList = jobDAO.getAllJobs();
-
-        if (jobList.isEmpty()) {
-            System.out.println("No job postings available.");
-            return;
-        }
-
-        displayJobs(jobList);
-
-        int jobId = getIntInput("\nEnter Job ID to inspect candidate leaderboard: ");
-        Job selectedJob = jobDAO.getJobById(jobId);
-
-        if (selectedJob == null) {
-            System.out.println("Job ID not recognized.");
-            return;
-        }
-
-        ArrayList<MatchResult> results = matchResultDAO.getResultsByJob(jobId);
-        if (results.isEmpty()) {
-            System.out.println("No candidates have matched against this job yet.");
-            return;
-        }
-
-        System.out.println("\n=== Leaderboard for: " + selectedJob.getJobTitle() + " ===");
-        int rank = 1;
-        for (MatchResult r : results) {
-            Candidate candidate = candidateDAO.getCandidateById(r.getCandidateId());
-            String candidateName = (candidate != null) ? candidate.getName() : "Candidate #" + r.getCandidateId();
-
-            System.out.printf("Rank #%d: %s | Match: %.2f%%\n", rank++, candidateName, r.getMatchPercentage());
-            System.out.println("         Missing Skills: " + (r.getMissingSkills().isEmpty() ? "None" : r.getMissingSkills()));
+            System.out.println("\nCandidate Name   : " + loggedInCandidate.getName());
+            System.out.println("Job Title        : " + jobTitle);
+            System.out.printf( "Match Percentage : %.0f%%\n", result.getMatchPercentage());
+            System.out.println("Matched Skills   : " + (matchedSkills.isEmpty() ? "None" : matchedSkills));
+            System.out.println("Missing Skills   : " + missingSkills);
+            System.out.println("-----------------------------------");
         }
     }
 
     private static void viewMissingSkills() {
         if (!isLoggedIn()) return;
 
-        System.out.println("\n--- Skill Gap Analysis ---");
+        System.out.println("\n--- Analyze Missing Skill Gaps ---");
         ArrayList<MatchResult> results = matchResultDAO.getResultsByCandidate(loggedInCandidate.getId());
 
         if (results.isEmpty()) {
-            System.out.println("No match data available. Evaluate against a job opening first (Option 6).");
+            System.out.println("No match data available. Run a match using Option 6 first.");
             return;
         }
 
         for (MatchResult r : results) {
             Job job = jobDAO.getJobById(r.getJobId());
-            String title = (job != null) ? job.getJobTitle() : "Job Opening #" + r.getJobId();
+            String title   = (job != null) ? job.getJobTitle() : "Job Opening #" + r.getJobId();
+            String missing = (r.getMissingSkills() != null && !r.getMissingSkills().isEmpty())
+                             ? r.getMissingSkills() : "None";
 
-            System.out.println("Position: " + title);
-            System.out.printf("Current Compatibility: %.2f%%\n", r.getMatchPercentage());
-
-            String missing = r.getMissingSkills();
-            if (missing == null || missing.isEmpty()) {
-                System.out.println("Skill Gap: None (Candidate meets all listed criteria).");
-            } else {
-                System.out.println("Recommended Skill Additions: " + missing);
-            }
-            System.out.println("----------------------------------------");
+            System.out.println("\nJob Title        : " + title);
+            System.out.printf( "Match Percentage : %.0f%%\n", r.getMatchPercentage());
+            System.out.println("Missing Skills   : " + missing);
+            System.out.println("-----------------------------------");
         }
     }
 
-    private static void viewAllCandidates() {
-        System.out.println("\n--- Registered Candidate Directory ---");
-        ArrayList<Candidate> candidates = candidateDAO.getAllCandidates();
-        candidatePrinter.printAll(candidates);
+    private static void rankCandidates() {
+        System.out.println("\n--- Rank Applicants by Job Compatibility ---");
+        ArrayList<Job> jobList = jobDAO.getAllJobs();
+
+        if (jobList.isEmpty()) {
+            System.out.println("No job postings available. Post a job via Option 5 first.");
+            return;
+        }
+
+        System.out.println("\nAvailable Jobs:");
+        for (Job job : jobList) {
+            System.out.println("  [" + job.getId() + "] " + job.getJobTitle());
+        }
+
+        int jobId = getIntInput("\nEnter Job ID to see rankings: ");
+        Job selectedJob = jobDAO.getJobById(jobId);
+
+        if (selectedJob == null) {
+            System.out.println("Job ID not found. Please enter a valid Job ID from the list.");
+            return;
+        }
+
+        ArrayList<MatchResult> results = matchResultDAO.getResultsByJob(selectedJob.getId());
+
+        if (results.isEmpty()) {
+            System.out.println("No candidates have matched against this job yet.");
+            System.out.println("Ask candidates to run a match via Option 6 first.");
+            return;
+        }
+
+        System.out.println("\n--- Rankings for: " + selectedJob.getJobTitle() + " ---");
+        int rank = 1;
+        for (MatchResult r : results) {
+            Candidate c = candidateDAO.getCandidateById(r.getCandidateId());
+            String candidateName = (c != null) ? c.getName() : "Candidate #" + r.getCandidateId();
+            String missing = (r.getMissingSkills() != null && !r.getMissingSkills().isEmpty())
+                             ? r.getMissingSkills() : "None";
+
+            System.out.println("\nRank #" + rank++ + " : " + candidateName);
+            System.out.printf( "Match          : %.0f%%\n", r.getMatchPercentage());
+            System.out.println("Missing Skills : " + missing);
+        }
     }
 
     private static void logout() {
@@ -406,48 +509,95 @@ public class Main {
     }
 
     private static void runThreadDemo() {
-        System.out.println("\n--- Multithreading Execution: Producer-Consumer Model ---");
-        System.out.println("Starting background notification dispatcher pipeline...");
+        System.out.println("\n--- Notification Manager ---");
 
-        NotificationBuffer buffer = new NotificationBuffer();
-        NotificationProducer producer = new NotificationProducer(buffer, "System Notification: Candidate matches updated!");
-        NotificationConsumer consumer = new NotificationConsumer(buffer);
+        java.util.List<NotificationLog.Entry> all       = notificationLog.getAll();
+        java.util.List<NotificationLog.Entry> pending   = notificationLog.getPending();
+        java.util.List<NotificationLog.Entry> delivered = notificationLog.getDelivered();
 
-        Thread consumerThread = new Thread(consumer);
-        Thread producerThread = new Thread(producer);
+        System.out.println("Total notifications  : " + all.size());
+        System.out.println("Pending              : " + pending.size());
+        System.out.println("Delivered            : " + delivered.size());
 
-        consumerThread.start();
-
-        try {
-            Thread.sleep(200);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+        if (all.isEmpty()) {
+            System.out.println("\nNo notifications recorded yet.");
+            System.out.println("Notifications are generated automatically when you:");
+            System.out.println("  - Upload or update a resume        (Option 3)");
+            System.out.println("  - Run a resume-job match           (Option 6)");
+            return;
         }
 
-        producerThread.start();
-
-        try {
-            producerThread.join();
-            consumerThread.join();
-        } catch (InterruptedException e) {
-            System.err.println("Thread synchronization interrupted: " + e.getMessage());
-            Thread.currentThread().interrupt();
+        if (!delivered.isEmpty()) {
+            System.out.println("\n[ Delivered Notifications ]");
+            int index = 1;
+            for (NotificationLog.Entry e : delivered) {
+                System.out.println("  " + index++ + ". [DELIVERED] " + e.getMessage());
+            }
         }
 
-        System.out.println("Multithreading pipeline demonstration completed.");
+        if (!pending.isEmpty()) {
+            System.out.println("\n[ Pending Notifications — Processing now via Producer-Consumer pipeline ]");
+            for (NotificationLog.Entry entry : pending) {
+                System.out.println("  Queuing: " + entry.getMessage());
+
+                NotificationBuffer buffer    = new NotificationBuffer();
+                Thread consumerThread        = new Thread(new NotificationConsumer(buffer));
+                Thread producerThread        = new Thread(new NotificationProducer(buffer, entry.getMessage()));
+
+                consumerThread.start();
+                producerThread.start();
+
+                try {
+                    producerThread.join();
+                    consumerThread.join();
+                } catch (InterruptedException e) {
+                    System.err.println("Thread interrupted: " + e.getMessage());
+                    Thread.currentThread().interrupt();
+                }
+
+                entry.markDelivered();
+            }
+            System.out.println("\nAll pending notifications have been processed and delivered.");
+        } else {
+            System.out.println("\nNo pending notifications. All events have been delivered.");
+        }
     }
+
+   
 
     private static void displayJobs(ArrayList<Job> jobs) {
         jobPrinter.printAll(jobs);
     }
 
     private static void sendNotification(String message) {
+        notificationLog.addEntry(message);
+
         NotificationBuffer buffer = new NotificationBuffer();
-        Thread consumerThread = new Thread(new NotificationConsumer(buffer));
-        Thread producerThread = new Thread(new NotificationProducer(buffer, message));
+        NotificationConsumer consumer = new NotificationConsumer(buffer);
+        NotificationProducer producer = new NotificationProducer(buffer, message);
+
+        Thread consumerThread = new Thread(consumer);
+        Thread producerThread = new Thread(producer);
 
         consumerThread.start();
         producerThread.start();
+
+        new Thread(() -> {
+            try {
+                producerThread.join();
+                consumerThread.join();
+                java.util.List<NotificationLog.Entry> pending = notificationLog.getPending();
+                for (int i = pending.size() - 1; i >= 0; i--) {
+                    NotificationLog.Entry entry = pending.get(i);
+                    if (entry.getMessage().equals(message)) {
+                        entry.markDelivered();
+                        break;
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
     }
 
     private static boolean isLoggedIn() {
@@ -469,4 +619,27 @@ public class Main {
             }
         }
     }
+    private static String deriveMatchedSkills(String resumeSkills, String requiredSkills) {
+
+    if (resumeSkills == null) resumeSkills = "";
+    if (requiredSkills == null) requiredSkills = "";
+
+    java.util.Set<String> candidateSkills = new java.util.HashSet<>();
+
+    for (String skill : resumeSkills.toLowerCase().split(",")) {
+        candidateSkills.add(skill.trim());
+    }
+
+    java.util.List<String> matched = new java.util.ArrayList<>();
+
+    for (String skill : requiredSkills.toLowerCase().split(",")) {
+        String s = skill.trim();
+
+        if (!s.isEmpty() && candidateSkills.contains(s) && !matched.contains(s)) {
+            matched.add(s);
+        }
+    }
+
+    return String.join(", ", matched);
+}
 }

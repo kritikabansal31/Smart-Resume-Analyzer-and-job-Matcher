@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Resume Analyzer</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">📄 Resume Analyzer</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" onclick="showPage('home')" class="nav-a active" id="nav-home">Home</a></li>
+    <li><a href="#" onclick="showPage('register')" class="nav-a" id="nav-register">Register</a></li>
+    <li><a href="#" onclick="showPage('login')" class="nav-a" id="nav-login">Login</a></li>
+    <li><a href="#" onclick="showPage('resume')" class="nav-a hidden" id="nav-resume">Resume</a></li>
+    <li><a href="#" onclick="showPage('jobs')" class="nav-a hidden" id="nav-jobs">Jobs</a></li>
+    <li><a href="#" onclick="showPage('match')" class="nav-a hidden" id="nav-match">Match</a></li>
+    <li><a href="#" onclick="showPage('history')" class="nav-a hidden" id="nav-history">History</a></li>
+    <li><a href="#" onclick="showPage('ranking')" class="nav-a hidden" id="nav-ranking">Ranking</a></li>
+    <li><a href="#" onclick="doLogout()" class="nav-a btn-logout hidden" id="nav-logout">Logout</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-text">
+        <h1>Smart Resume Analyzer<br><span>& Job Matcher</span></h1>
+        <p>Upload your resume, match it against job requirements, and discover your skill gaps — all in one place.</p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="showPage('register')">Get Started</button>
+          <button class="btn btn-outline" onclick="showPage('login')">Login</button>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="art-card">📄 Resume Parsed</div>
+        <div class="art-card accent">🎯  Match %</div>
+        <div class="art-card">🛠 Skills: Java, SQL</div>
+        <div class="art-card accent2">Ranking</div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature-card">
+        <div class="f-icon">📝</div>
+        <h3>Register & Login</h3>
+        <p>Create your candidate profile securely with email and password validation.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">📋</div>
+        <h3>Upload Resume</h3>
+        <p>Enter your skills, education, experience and projects into your profile.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">💼</div>
+        <h3>Browse Jobs</h3>
+        <p>View active job postings and their required skill sets.</p>
+      </div>
+      <div class="feature-card">
+        <div class="f-icon">🏆</div>
+        <h3>Candidate Ranking</h3>
+        <p>Compare candidates according to their job match percentage.</p>
+      </div>
+    </div>
+
+    <div class="how-section">
+      <h2>How It Works</h2>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><p>Register your account</p></div>
+        <div class="step-arrow">→</div>
+        <div class="step"><div class="step-num">2</div><p>Upload your resume</p></div>
+        <div class="step-arrow">→</div>
+        <div class="step"><div class="step-num">3</div><p>Select a job</p></div>
+        <div class="step-arrow">→</div>
+        <div class="step"><div class="step-num">4</div><p>See your match %</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-register">
+    <div class="form-wrapper">
+      <div class="form-box">
+        <h2>Create Account</h2>
+        <p class="form-sub">Join Smart Resume Analyzer today</p>
+        <div id="regAlert"></div>
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your full name"/>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="name@example.com"/>
+          <small>Must contain @ and a valid domain</small>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Min 5 chars, 1 uppercase, 1 number, 1 special"/>
+          <small>Example: Secret@1</small>
+        </div>
+        <button class="btn btn-primary full" onclick="doRegister()">Create Account</button>
+        <p class="form-link">Already have an account? <a href="#" onclick="showPage('login')">Login here</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-login">
+    <div class="form-wrapper">
+      <div class="form-box">
+        <h2>Welcome Back</h2>
+        <p class="form-sub">Login to your candidate account</p>
+        <div id="loginAlert"></div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="name@example.com"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Your password"/>
+        </div>
+        <button class="btn btn-primary full" onclick="doLogin()">Login</button>
+        <p class="form-link">No account? <a href="#" onclick="showPage('register')">Register here</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-resume">
+    <div class="page-header">
+      <h2>My Resume</h2>
+      <p>Fill in your details. These are used for job matching.</p>
+    </div>
+    <div id="resumeAlert"></div>
+    <div class="resume-grid">
+      <div class="card">
+        <h3>Personal Info</h3>
+        <div class="field"><label>Full Name</label><input type="text" id="resName" placeholder="Name on resume"/></div>
+        <div class="field"><label>Email</label><input type="email" id="resEmail" placeholder="Email on resume"/></div>
+        <div class="field"><label>Phone</label><input type="text" id="resPhone" placeholder="+91 9876543210"/></div>
+        <div class="field"><label>Location</label><input type="text" id="resLocation" placeholder="City, State"/></div>
+      </div>
+      <div class="card">
+        <h3>Skills <span class="req">*</span></h3>
+        <div class="field">
+          <input type="text" id="resSkills" placeholder="java, python, sql, react"/>
+          <small>⚡ These are matched against job requirements</small>
+        </div>
+        <h3 style="margin-top:16px">Objective</h3>
+        <div class="field"><textarea id="resObjective" rows="3" placeholder="Career objective..."></textarea></div>
+      </div>
+      <div class="card">
+        <h3>Education & Experience</h3>
+        <div class="field"><label>Education</label><textarea id="resEducation" rows="2" placeholder="B.Tech CSE, XYZ University, 2024"></textarea></div>
+        <div class="field"><label>Experience</label><textarea id="resExperience" rows="2" placeholder="Internship / Work experience..."></textarea></div>
+      </div>
+      <div class="card">
+        <h3>Projects & Certifications</h3>
+        <div class="field"><label>Projects</label><textarea id="resProjects" rows="2" placeholder="Project names and descriptions..."></textarea></div>
+        <div class="field"><label>Certifications</label><textarea id="resCerts" rows="2" placeholder="AWS, Oracle Java, etc."></textarea></div>
+      </div>
+    </div>
+    <div class="save-bar">
+      <button class="btn btn-primary" onclick="doSaveResume()">💾 Save Resume</button>
+      <button class="btn btn-outline" onclick="showPage('match')">🎯 Match Now →</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-jobs">
+    <div class="page-header">
+      <h2>Job Requirements</h2>
+      <p>Browse active job openings and post new ones.</p>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <h3>Post a New Job</h3>
+          <div id="jobAlert"></div>
+          <div class="field"><label>Job Title <span class="req">*</span></label><input type="text" id="jobTitle" placeholder="e.g. Java Backend Developer"/></div>
+          <div class="field"><label>Required Skills <span class="req">*</span></label><input type="text" id="jobSkills" placeholder="java, sql, spring boot"/></div>
+          <div class="field"><label>Description</label><textarea id="jobDesc" rows="3" placeholder="Role overview..."></textarea></div>
+          <button class="btn btn-primary" onclick="doPostJob()">Post Job</button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Active Jobs</h3>
+          <div id="jobList"><p class="muted">No jobs posted yet.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-match">
+    <div class="page-header">
+      <h2>Match Resume Against Job</h2>
+      <p>Select a job below to calculate your compatibility score.</p>
+    </div>
+    <div id="matchAlert"></div>
+    <div class="card">
+      <h3>Select a Job</h3>
+      <div id="matchJobList"><p class="muted">No jobs available. Post a job first.</p></div>
+    </div>
+    <button class="btn btn-primary hidden" id="btnRunMatch" onclick="doRunMatch()">🎯 Run Match</button>
+    <div id="matchResult"></div>
+  </section>
+
+  <section class="page" id="page-history">
+    <div class="page-header">
+      <h2>Matching History</h2>
+      <p>All your previous job match results.</p>
+    </div>
+    <div id="historyContent"><p class="muted">No matches recorded yet.</p></div>
+  </section>
+
+  <!-- CANDIDATE RANKING PAGE -->
+  <section class="page" id="page-ranking">
+
+    <div class="page-header">
+      <h2>🏆 Candidate Ranking</h2>
+      <p>View candidates ranked by their job match percentage.</p>
+    </div>
+
+    <div class="card">
+      <h3>Select Job</h3>
+      <div class="field">
+        <label>Choose Job</label>
+        <select id="rankingJobSelect" onchange="loadRanking()">
+          <option value="">Loading jobs...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Minimum Match Percentage</label>
+        <input type="number" id="rankingMinPercentage"
+               min="0" max="100" value="0"
+               placeholder="Enter percentage"/>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+        <button class="btn btn-primary"
+                onclick="setRankingMode('all')">
+          View All Candidates
+        </button>
+
+        <button class="btn btn-outline"
+                onclick="setRankingMode('top5')">
+          🏆 View Top 5
+        </button>
+
+        <button class="btn btn-outline"
+                onclick="loadRanking()">
+          Apply Filter
+        </button>
+      </div>
+    </div>
+    <button class="btn btn-primary"
+        onclick="exportRankingCSV()">
+  📥 Export CSV Report
+    </button>
+
+    <div class="card" style="margin-top:20px">
+      <h3>Ranking Results</h3>
+      <div id="rankingAlert"></div>
+      <div id="rankingContent">
+        <p class="muted">Select a job to view candidate rankings.</p>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Smart Resume Analyzer &amp; Job Matcher — Java Project</p>
+  <p class="footer-tech">Java · JDBC · MySQL · HTML · CSS · JavaScript</p>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
+
