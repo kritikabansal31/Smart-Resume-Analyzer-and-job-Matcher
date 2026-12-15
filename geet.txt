@@ -1,0 +1,26 @@
+Name: geet
+Email: geet@gmail.com
+Phone: +1-555-0182
+Location: San Francisco, CA
+
+Objective:
+Aspiring engineer.
+
+Education:
+Bachelor of Science in Computer Science, 2020 - 2024
+
+Skills:
+Java, Python , c
+
+Experience:
+- Worked on backend Java service development
+- Wrote REST APIs using Spring Boot
+- Used MySQL for database query optimization
+
+Projects:
+1. Online Library Management System (Java, MySQL)
+2. Student Portal Website (HTML, CSS, JavaScript)
+
+Certifications:
+Java Professional Certification
+Cloud Fundamentals

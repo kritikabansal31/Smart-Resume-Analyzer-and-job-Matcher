@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Resume Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">📄</div>
+      <div>
+        <div class="brand-title">Resume Analyzer</div>
+        <div class="brand-sub">Job Matcher</div>
+      </div>
+    </div>
+
+    <div class="user-box" id="userBox">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info">
+        <div class="user-name"  id="userName">Not logged in</div>
+        <div class="user-email" id="userEmail"></div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-link active" data-page="dashboard"  onclick="go('dashboard')">  <span>🏠</span> Dashboard   </a>
+      <a class="nav-link"        data-page="register"   onclick="go('register')">   <span>📝</span> Register    </a>
+      <a class="nav-link"        data-page="login"      onclick="go('login')">      <span>🔑</span> Login       </a>
+      <a class="nav-link hidden" data-page="resume"     onclick="go('resume')">     <span>📋</span> My Resume   </a>
+      <a class="nav-link hidden" data-page="viewresume" onclick="go('viewresume')"> <span>👁️</span> View Resume </a>
+      <a class="nav-link"        data-page="postjob"    onclick="go('postjob')">    <span>💼</span> Post Job    </a>
+      <a class="nav-link hidden" data-page="match"      onclick="go('match')">      <span>🎯</span> Match Job   </a>
+      <a class="nav-link hidden" data-page="history"    onclick="go('history')">    <span>📊</span> History     </a>
+      <a class="nav-link"        data-page="rankings"   onclick="go('rankings')">   <span>🏆</span> Rankings    </a>
+      <a class="nav-link"        data-page="export"     onclick="go('export')">     <span>📁</span> Export CSV  </a>
+    </nav>
+
+    <button class="logout-btn hidden" id="logoutBtn" onclick="logout()">
+      🚪 Logout
+    </button>
+
+  </aside>
+
+  <!-- ════════════════════════════ MAIN CONTENT ═════════════════════════════ -->
+  <main class="content">
+
+    <!-- ── DASHBOARD ─────────────────────────────────────────── -->
+    <section class="page active" id="page-dashboard">
+      <h1 class="page-title" id="dashTitle">Smart Resume Analyzer</h1>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="statJobs">—</div><div class="stat-label">Active Jobs</div></div>
+        <div class="stat-card"><div class="stat-num" id="statMatches">—</div><div class="stat-label">My Matches</div></div>
+        <div class="stat-card"><div class="stat-num" id="statBest">—</div><div class="stat-label">Best Score</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Available Jobs</div>
+        <div id="dashJobs"><p class="muted">Loading…</p></div>
+      </div>
+
+      <div class="card hidden" id="dashHistoryCard">
+        <div class="card-title">Recent Matches</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Job</th><th>Match %</th><th>Missing Skills</th></tr></thead>
+            <tbody id="dashHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── REGISTER ───────────────────────────────────────────── -->
+    <section class="page" id="page-register">
+      <h1 class="page-title">Register</h1>
+      <div class="form-card">
+        <div id="regAlert"></div>
+
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your full name" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="name@example.com" />
+          <span class="hint">Must contain @ and a valid domain</span>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Min 5 chars, 1 uppercase, 1 number, 1 special" />
+          <span class="hint">Example: Secret@1</span>
+        </div>
+
+        <button class="btn btn-primary" id="btnRegister" onclick="doRegister()">Create Account</button>
+      </div>
+    </section>
+
+    <!-- ── LOGIN ──────────────────────────────────────────────── -->
+    <section class="page" id="page-login">
+      <h1 class="page-title">Login</h1>
+      <div class="form-card">
+        <div id="loginAlert"></div>
+
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="name@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPass" />
+        </div>
+
+        <button class="btn btn-primary" id="btnLogin" onclick="doLogin()">Login</button>
+
+        <p class="form-footer">
+          No account? <a onclick="go('register')">Register here</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ── UPLOAD / EDIT RESUME ───────────────────────────────── -->
+    <section class="page" id="page-resume">
+      <h1 class="page-title">My Resume</h1>
+      <div class="form-card wide">
+        <div id="resumeAlert"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Full Name on Resume</label>
+            <input type="text" id="resName" />
+          </div>
+          <div class="field">
+            <label>Email on Resume</label>
+            <input type="email" id="resEmail" />
+          </div>
+          <div class="field">
+            <label>Phone</label>
+            <input type="text" id="resPhone" />
+          </div>
+          <div class="field">
+            <label>Location</label>
+            <input type="text" id="resLocation" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Skills <span class="required">*</span></label>
+          <input type="text" id="resSkills" placeholder="java, python, sql, react  (comma-separated)" />
+          <span class="hint">These are matched against job requirements</span>
+        </div>
+
+        <div class="field">
+          <label>Objective</label>
+          <textarea id="resObjective" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Education</label>
+          <textarea id="resEducation" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Experience</label>
+          <textarea id="resExperience" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Projects</label>
+          <textarea id="resProjects" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Certifications</label>
+          <textarea id="resCerts" rows="2"></textarea>
+        </div>
+
+        <button class="btn btn-success" id="btnSaveResume" onclick="doSaveResume()">Save Resume</button>
+      </div>
+    </section>
+
+    <!-- ── VIEW RESUME ────────────────────────────────────────── -->
+    <section class="page" id="page-viewresume">
+      <h1 class="page-title">View Resume</h1>
+      <div class="card">
+        <div id="viewResumeContent"><p class="muted">Loading…</p></div>
+      </div>
+    </section>
+
+    <!-- ── POST JOB ───────────────────────────────────────────── -->
+    <section class="page" id="page-postjob">
+      <h1 class="page-title">Post Job</h1>
+      <div class="form-card">
+        <div id="jobAlert"></div>
+
+        <div class="field">
+          <label>Job Title <span class="required">*</span></label>
+          <input type="text" id="jobTitle" placeholder="e.g. Java Backend Developer" />
+        </div>
+        <div class="field">
+          <label>Required Skills <span class="required">*</span></label>
+          <input type="text" id="jobSkills" placeholder="java, sql, spring boot  (comma-separated)" />
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="jobDesc" rows="3" placeholder="Role overview…"></textarea>
+        </div>
+
+        <button class="btn btn-primary" id="btnPostJob" onclick="doPostJob()">Post Job</button>
+      </div>
+    </section>
+
+    <!-- ── MATCH RESUME ───────────────────────────────────────── -->
+    <section class="page" id="page-match">
+      <h1 class="page-title">Match Resume Against Job</h1>
+
+      <div id="matchAlert"></div>
+
+      <div class="card">
+        <div class="card-title">Select a Job</div>
+        <div id="matchJobList"><p class="muted">Loading…</p></div>
+      </div>
+
+      <button class="btn btn-success hidden" id="btnRunMatch" onclick="doRunMatch()">
+        Run Match
+      </button>
+
+      <div id="matchResultBox"></div>
+      <div id="matchRankBox"></div>
+    </section>
+
+    <!-- ── MATCH HISTORY ──────────────────────────────────────── -->
+    <section class="page" id="page-history">
+      <h1 class="page-title">Match History</h1>
+      <div id="historyContent"><p class="muted">Loading…</p></div>
+    </section>
+
+    <!-- ── RANKINGS ───────────────────────────────────────────── -->
+    <section class="page" id="page-rankings">
+      <h1 class="page-title">Rankings by Job</h1>
+
+      <div class="card">
+        <div class="card-title">Select a Job</div>
+        <div id="rankJobList"><p class="muted">Loading…</p></div>
+      </div>
+
+      <button class="btn btn-primary hidden" id="btnShowRankings" onclick="doShowRankings()">
+        Show Rankings
+      </button>
+
+      <div id="rankResultBox"></div>
+    </section>
+
+    <!-- ── EXPORT CSV ─────────────────────────────────────────── -->
+    <section class="page" id="page-export">
+      <h1 class="page-title">Export Results to CSV</h1>
+      <div class="card">
+        <p class="muted" id="exportCount">Loading data…</p>
+        <div id="exportPreview"></div>
+        <button class="btn btn-success hidden" id="btnDownload" onclick="doDownload()" style="margin-top:16px">
+          ⬇ Download matching_report.csv
+        </button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>

@@ -14,7 +14,7 @@
 - Dispatch asynchronous notification events using a multithreaded Producer-Consumer queue.
 
 ---
-.
+
 ## Core Java Concepts Implemented
 
 | Concept | Implementation Details |

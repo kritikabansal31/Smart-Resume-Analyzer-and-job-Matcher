@@ -1,0 +1,22 @@
+Name: rajesh
+Email: rajesh@example.com
+Phone: +1-555-018
+Location: San Francisc
+
+Objective:
+teacher
+
+Education:
+Bachelor of Science in biology, 2020 - 2024
+
+Skills:
+smart
+Experience:
+7 yrs
+
+Projects:
+
+
+Certifications:
+Java Professional Certification
+Cloud Fundamentals
